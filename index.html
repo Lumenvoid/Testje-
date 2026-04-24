@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini Edu Platform</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f4f6ff;
+    }
+
+    .topbar {
+      background: #2d6cdf;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+    }
+
+    .container {
+      width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #2d6cdf;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .task {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .small {
+      font-size: 12px;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">📚 Mini Edu Platform (Kabas style)</div>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <div class="card" id="loginBox">
+    <h3>Login / Register</h3>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+
+    <select id="role">
+      <option value="student">Student</option>
+      <option value="teacher">Teacher</option>
+    </select>
+
+    <button onclick="register()">Register</button>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" style="display:none">
+
+    <div class="card">
+      <h3 id="welcome"></h3>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <!-- TEACHER TASK CREATOR -->
+    <div class="card" id="teacherBox" style="display:none">
+      <h3>Maak taak</h3>
+      <input id="title" placeholder="Titel">
+      <input id="desc" placeholder="Beschrijving">
+      <button onclick="addTask()">Toevoegen</button>
+    </div>
+
+    <!-- TASK LIST -->
+    <div class="card">
+      <h3>Tasks</h3>
+      <div id="tasks"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+let currentUser = null;
+
+// 🧠 localStorage DB
+function getDB() {
+  return JSON.parse(localStorage.getItem("db") || '{"users":[],"tasks":[]}');
+}
+
+function saveDB(db) {
+  localStorage.setItem("db", JSON.stringify(db));
+}
+
+// 🔐 REGISTER
+function register() {
+  const db = getDB();
+
+  const user = {
+    username: username.value,
+    password: password.value,
+    role: role.value
+  };
+
+  db.users.push(user);
+  saveDB(db);
+
+  alert("Registered!");
+}
+
+// 🔑 LOGIN
+function login() {
+  const db = getDB();
+
+  const user = db.users.find(u =>
+    u.username === username.value &&
+    u.password === password.value
+  );
+
+  if (!user) return alert("Wrong login");
+
+  currentUser = user;
+
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+
+  document.getElementById("welcome").innerText =
+    "Welcome " + user.username + " (" + user.role + ")";
+
+  if (user.role === "teacher") {
+    document.getElementById("teacherBox").style.display = "block";
+  }
+
+  loadTasks();
+}
+
+// ➕ ADD TASK
+function addTask() {
+  const db = getDB();
+
+  db.tasks.push({
+    title: title.value,
+    description: desc.value,
+    by: currentUser.username
+  });
+
+  saveDB(db);
+  loadTasks();
+}
+
+// 📚 LOAD TASKS
+function loadTasks() {
+  const db = getDB();
+  const box = document.getElementById("tasks");
+
+  box.innerHTML = "";
+
+  db.tasks.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "task";
+    div.innerHTML = `
+      <b>${t.title}</b><br>
+      ${t.description}<br>
+      <span class="small">by ${t.by}</span>
+    `;
+    box.appendChild(div);
+  });
+}
+
+// 🚪 LOGOUT
+function logout() {
+  location.reload();
+}
+</script>
+
+</body>
+</html>
